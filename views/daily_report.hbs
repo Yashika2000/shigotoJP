@@ -1,0 +1,47 @@
+<header class="translate-header">
+  <a class="back-link" href="/" data-feedback="Going back home">←</a>
+  <div><h1>Translate Daily Report</h1></div>
+  <div class="counter"><span>Characters: <b id="charCount">0</b></span><span>Words: <b id="wordCount">0</b></span></div>
+</header>
+
+<main class="translator-shell reveal">
+  <section class="input-panel">
+    <div class="panel-title"><h2>⚡ Japanese Report</h2><button id="clearBtn">♲ Clear</button></div>
+    <textarea id="reportInput" placeholder="Paste your status report here... Example: Feedback handling is completed. UT is complete. Waiting for approval."></textarea>
+    <div class="input-actions">
+      <button class="primary-btn wide" id="translateBtn">⚡ Translate Now</button>
+      <button class="secondary-btn square" id="sampleBtn" title="Use sample text">↻</button>
+    </div>
+    <div class="progress-wrap"><div id="progressBar"></div></div>
+  </section>
+
+  <section class="output-panel">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="hiragana">📝 ひらがな</button>
+      <button class="tab" data-tab="jp">JP 日本語</button>
+      <button class="tab" data-tab="meaning">💡 Meaning</button>
+      <button class="tab" data-tab="patterns">🔤 Patterns</button>
+    </div>
+
+    <div class="tab-content active" id="hiragana">
+      <div class="result-card purple"><small>Hiragana / Phonetic</small><p id="hiraganaText">Hiragana reading will appear here.</p><button class="copy-btn" data-copy="hiraganaText">Copy</button></div>
+      <h3 class="accent-heading">Meaning by word</h3>
+      <div class="phrase-table" id="phraseTable"></div>
+    </div>
+
+    <div class="tab-content" id="jp">
+      <div class="result-card blue"><small>Japanese Text</small><p id="jpText">Your polished Japanese report will appear here.</p><button class="copy-btn" data-copy="jpText">Copy</button></div>
+      <div class="phrase-list" id="readingList"></div>
+    </div>
+
+
+    <div class="tab-content" id="meaning">
+      <div class="result-card green"><small>English Translation</small><p id="meaningText">English meaning will appear here.</p><button class="copy-btn" data-copy="meaningText">Copy</button></div>
+    </div>
+
+    <div class="tab-content" id="patterns">
+      <div class="result-card peach"><small>Tone Check</small><p id="toneText">Tone analysis will appear here.</p></div>
+      <div class="pattern-list" id="patternList"></div>
+    </div>
+  </section>
+</main>
