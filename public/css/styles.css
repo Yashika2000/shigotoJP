@@ -528,7 +528,8 @@ textarea:focus {
 .result-card p {
     font-size: 25px;
     line-height: 1.55;
-    font-weight: 700
+    font-weight: 700;
+    white-space: pre-line;
 }
 
 .blue {

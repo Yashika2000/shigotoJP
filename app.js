@@ -34,14 +34,42 @@ app.post('/api/daily_report', async (req, res) => {
     const prompt = `
 You are a Japanese workplace language assistant.
 
-Convert this English daily report into professional Japanese for a Japanese company.
+Convert this English daily report into natural, concise Japanese for a Japanese IT project team.
 
 Return ONLY valid JSON. No markdown.
 For each phrase:
 give meaning of each word.
 - jp = original Japanese.
-- hiragana = full hiragana reading, Keep Katakana as is.
-- en = natural English meaning.
+- hiragana = full hiragana reading, Keep Katakana as is, preserving the exact same line breaks and bullet formatting.
+- en = English meaning of the Japanese translation. This must be English only.
+- Do not put Japanese inside meaning.
+
+
+Style rules:
+- Use polite Japanese, but not overly formal.
+- Prefer 「〜については」 over 「〜につきまして」 unless the input is very formal.
+- Prefer 「依頼しました」 over 「依頼いたしました」.
+- Prefer 「確認しています」 over 「確認しております」.
+- Keep IT/workplace terms natural.
+- Keep English meeting names like "Wrap up meeting" as English.
+- Preserve bracketed task/API names exactly, but convert only their readable Japanese parts to hiragana when creating hiragana output.
+- If the input says "[A and B エラーハンドリング]", translate as 「A」および「B」のエラーハンドリング, not as one long bracketed phrase.
+- Do not translate "retest" as 再テスト. Use リテスト.
+
+Important formatting rules:
+- Preserve the same paragraph structure as the input.
+- Preserve line breaks.
+- Preserve bullet points.
+- If the input has multiple sections, keep them separated.
+- Hiragana must follow the same line-by-line structure as Japanese.
+- Do not merge everything into one paragraph.
+
+For phrases:
+- Include only important workplace vocabulary, key phrases, verbs, status expressions, and business terms.
+- Do NOT include punctuation, commas, brackets, quotation marks, particles, or filler words.
+- Do NOT include single-character grammar particles like を, が, に, は, と, で.
+- Maximum 8 phrases only.
+- Prioritize terms that help the user understand workplace meaning.
 
 Do NOT return romaji.
 
@@ -108,6 +136,13 @@ For each phrase:
 - en = natural English meaning.
 
 Do NOT return romaji.
+
+For phrases:
+- Include only important workplace vocabulary, key phrases, verbs, status expressions, and business terms.
+- Do NOT include punctuation, commas, brackets, quotation marks, particles, or filler words.
+- Do NOT include single-character grammar particles like を, が, に, は, と, で.
+- Maximum 8 phrases only.
+- Prioritize terms that help the user understand workplace meaning.
 
 Input:
 "${input}"
