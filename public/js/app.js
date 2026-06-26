@@ -109,7 +109,7 @@ function renderUnderstandResult(data) {
   $('#readingList').innerHTML = phrases.map(p => `
     <div class="phrase-card">
       <strong>${p.jp}</strong>
-      <span>${p.reading}</span>
+      <span>${p.hiragana}</span>
     </div>
   `).join('');
 

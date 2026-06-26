@@ -64,12 +64,39 @@ Important formatting rules:
 - Hiragana must follow the same line-by-line structure as Japanese.
 - Do not merge everything into one paragraph.
 
+HIRAGANA RULES
+
+- Convert only Japanese words to hiragana.
+- Keep Katakana unchanged.
+- Keep all numbers unchanged.
+- Do NOT spell numbers into hiragana.
+
+Examples:
+バックログ333 → バックログ333
+バックログ346 → バックログ346
+API1022 → API1022
+A07-API1022 → A07-API1022
+MVP10 → MVP10
+
+- Preserve technical identifiers exactly as written:
+  - API names
+  - Ticket IDs
+  - Backlog numbers
+  - Screen IDs
+  - Error codes
+  - Version numbers
+  - Branch names
+
+- Preserve the original formatting and line breaks exactly.
+- The hiragana output should visually match the Japanese output line-by-line.
+
 For phrases:
 - Include only important workplace vocabulary, key phrases, verbs, status expressions, and business terms.
 - Do NOT include punctuation, commas, brackets, quotation marks, particles, or filler words.
-- Do NOT include single-character grammar particles like を, が, に, は, と, で.
+- Do NOT include single-character grammar particles like を, が, に, は, と, で, の.
 - Maximum 8 phrases only.
 - Prioritize terms that help the user understand workplace meaning.
+- Do not include katakana words
 
 Do NOT return romaji.
 
@@ -98,6 +125,7 @@ JSON format:
 }
 `;
 
+
     const result = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
       contents: prompt
@@ -107,6 +135,7 @@ JSON format:
     const data = JSON.parse(text);
 
     res.json(data);
+    console.log(JSON.stringify(data, null, 2));
 
   } catch (error) {
     console.error(error);
@@ -136,13 +165,39 @@ For each phrase:
 - en = natural English meaning.
 
 Do NOT return romaji.
+HIRAGANA RULES
+
+- Convert only Japanese words to hiragana.
+- Keep Katakana unchanged.
+- Keep all numbers unchanged.
+- Do NOT spell numbers into hiragana.
+
+Examples:
+バックログ333 → バックログ333
+バックログ346 → バックログ346
+API1022 → API1022
+A07-API1022 → A07-API1022
+MVP10 → MVP10
+
+- Preserve technical identifiers exactly as written:
+  - API names
+  - Ticket IDs
+  - Backlog numbers
+  - Screen IDs
+  - Error codes
+  - Version numbers
+  - Branch names
+
+- Preserve the original formatting and line breaks exactly.
+- The hiragana output should visually match the Japanese output line-by-line.
 
 For phrases:
 - Include only important workplace vocabulary, key phrases, verbs, status expressions, and business terms.
 - Do NOT include punctuation, commas, brackets, quotation marks, particles, or filler words.
-- Do NOT include single-character grammar particles like を, が, に, は, と, で.
+- Do NOT include single-character grammar particles like を, が, に, は, と, で, の.
 - Maximum 8 phrases only.
 - Prioritize terms that help the user understand workplace meaning.
+- Do not include katakana words
 
 Input:
 "${input}"
@@ -168,21 +223,40 @@ JSON format:
 }
 `;
 
-    const result = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt
-    });
-
+  async function generateWithRetry(prompt, retries = 3) {
+    for (let i = 0; i < retries; i++) {
+      try {
+        return await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: prompt
+        });
+      } catch (error) {
+        if (error.status === 503 && i < retries - 1) {
+          await new Promise(resolve => setTimeout(resolve, 1500 * (i + 1)));
+          continue;
+        }
+        throw error;
+      }
+    }
+  }
+    const result = await generateWithRetry(prompt);
     const text = result.text.replace(/```json|```/g, '').trim();
     const data = JSON.parse(text);
 
     res.json(data);
+    console.log(JSON.stringify(data, null, 2));
+
 
   } catch (error) {
     console.error(error);
     res.status(500).json({
       error: 'AI message understanding failed. Please try again.'
     });
+    if (error.status === 503) {
+      return res.status(503).json({
+        error: 'Gemini is busy right now. Please try again in a few seconds.'
+      });
+    }
   }
 });
 
