@@ -27,6 +27,38 @@ const wordCount = $('#wordCount');
 const translateBtn = $('#translateBtn');
 const progressBar = $('#progressBar');
 
+const modeConfig = {
+    translate: {
+        title: "Translate Daily Report",
+        inputTitle: "⚡ Japanese Report",
+        placeholder: "Paste your English daily report here...",
+        button: "⚡ Translate Now",
+        api: "/api/daily_report",
+
+        tabs: {
+            main: "📝 ひらがな",
+            second: "JP 日本語",
+            meaning: "💡 Meaning",
+            patterns: "🔤 Patterns"
+        }
+    },
+
+    understand: {
+        title: "Understand Messages",
+        inputTitle: "⚡ Decode Message",
+        placeholder: "Paste your Japanese Slack message here...",
+        button: "⚡ Explain Message",
+        api: "/api/understand",
+
+        tabs: {
+            main: "🇬🇧 English",
+            second: "JP Hiragana",
+            meaning: "📖 Vocabulary",
+            patterns: "🧠 Tone"
+        }
+    }
+};
+
 function updateCounts() {
   if (!input) return;
   const text = input.value.trim();
@@ -80,10 +112,10 @@ function renderDailyReportResult(data) {
 }
 function renderUnderstandResult(data) {
   const phrases = data.phrases_english || [];
+  const tone = data.tone || {};
 
   $('#englishText').textContent = data.english;
   $('#hiraganaText').textContent = data.hiragana;
-  $('#toneText').textContent = data.tone;
 
   $('#meaningList').innerHTML = `
   <table class="word-table">
@@ -113,12 +145,35 @@ function renderUnderstandResult(data) {
     </div>
   `).join('');
 
+  $('#toneText').textContent = tone.overall || 'Tone analysis will appear here.';
+
   $('#toneList').innerHTML = `
-    <div class="pattern-card">
-      <strong>Message Tone</strong>
-      <span>${data.tone}</span>
+    <div class="tone-box">
+      <small>Relationship</small>
+      <strong>${tone.relationship || '-'}</strong>
+    </div>
+
+    <div class="tone-box">
+      <small>Intent</small>
+      <strong>${tone.intent || '-'}</strong>
+    </div>
+
+    <div class="tone-box">
+      <small>Emotion</small>
+      <strong>${tone.emotion || '-'}</strong>
+    </div>
+
+    <div class="tone-box">
+      <small>Urgency</small>
+      <strong>${tone.urgency || '-'}</strong>
+    </div>
+
+    <div class="tone-box">
+      <small>Expected Action</small>
+      <strong>${tone.expected_action || '-'}</strong>
     </div>
   `;
+  $('#patternList').innerHTML = '';
 }
 
 const pageSamples = {
@@ -211,3 +266,60 @@ $$('.copy-btn').forEach(btn => {
   });
 });
 
+let currentMode = "translate";
+
+const modeButtons = document.querySelectorAll(".mode-btn");
+
+modeButtons.forEach(btn => {
+
+    btn.addEventListener("click", () => {
+
+        if(btn.dataset.mode === currentMode)
+            return;
+
+        currentMode = btn.dataset.mode;
+
+        modeButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const config = modeConfig[currentMode];
+
+        document.getElementById("toolTitle").textContent = config.title;
+        document.getElementById("inputTitle").textContent = config.inputTitle;
+        document.getElementById("reportInput").placeholder = config.placeholder;
+        document.getElementById("translateBtn").textContent = config.button;
+
+        document.getElementById("mainTab").textContent = config.tabs.main;
+        document.getElementById("secondaryTab").textContent = config.tabs.second;
+
+        document.querySelector('[data-tab="meaningOutput"]').textContent = config.tabs.meaning;
+        document.querySelector('[data-tab="patternsOutput"]').textContent = config.tabs.patterns;
+
+        clearResults();
+    });
+
+});
+
+translateBtn.addEventListener("click", async () => {
+
+    const endpoint = modeConfig[currentMode].api;
+
+    const response = await fetch(endpoint,{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            text:reportInput.value
+        })
+    });
+
+    const data = await response.json();
+
+    if(currentMode === "translate"){
+        renderResult(data);
+    }else{
+        renderUnderstandResult(data);
+    }
+
+});

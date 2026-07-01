@@ -21,7 +21,9 @@ app.use(express.json());
 app.get('/', (req, res) => res.render('landing', { title: 'Workplace Japanese' }));
 app.get('/understand', (req, res) => res.render('understand', { title: 'Understand Message' }));
 app.get('/daily_report', (req, res) => res.render('daily_report', { title: 'Translate Daily Report' }));
-
+app.get('/tool', (req, res) => {
+  res.render('tool', { title: 'ShigotoJP Tool' });
+});
 
 app.post('/api/daily_report', async (req, res) => {
   try {
@@ -91,12 +93,56 @@ MVP10 → MVP10
 - The hiragana output should visually match the Japanese output line-by-line.
 
 For phrases:
-- Include only important workplace vocabulary, key phrases, verbs, status expressions, and business terms.
-- Do NOT include punctuation, commas, brackets, quotation marks, particles, or filler words.
-- Do NOT include single-character grammar particles like を, が, に, は, と, で, の.
-- Maximum 8 phrases only.
+WORD BREAKDOWN RULES
+
+Break important workplace expressions into meaningful learning units.
+
+Instead of returning entire phrases, split them into the smallest meaningful vocabulary or grammar units that help someone learn Japanese.
+
+Good examples:
+
+言わせていただきます
+↓
+言う
+させて
+いただきます
+
+報告せざるを得ない
+↓
+報告
+せざるを得ない
+
+進め方を確認しております
+↓
+進め方
+確認
+しております
+
+ご教示いただけますでしょうか
+↓
+ご教示
+いただけますでしょうか
+
+レビュー中です
+↓
+レビュー
+中
+です
+
+Return only the important learning units.
+
+Do NOT include:
+- particles (は、が、を、に、と、で、の、へ、も)
+- punctuation
+- quotation marks
+- brackets
+- commas
+- numbers
+- ticket IDs
+- API names
+- Backlog numbers
+- Katakana-only technical terms
 - Prioritize terms that help the user understand workplace meaning.
-- Do not include katakana words
 
 Do NOT return romaji.
 
@@ -154,74 +200,87 @@ app.post('/api/understand', async (req, res) => {
     }
 
     const prompt = `
-You are a Japanese workplace communication assistant.
+    You are a Japanese workplace communication assistant.
 
-Explain this Japanese workplace message for a foreign engineer.
+    Translate this Japanese workplace message into natural English for a foreign engineer.
 
-Return ONLY valid JSON. No markdown.
-For each phrase:
-- jp = original Japanese.
-- hiragana = full hiragana reading, Keep Katakana as is.
-- en = natural English meaning.
+    Important:
+    - Do NOT summarize.
+    - Do NOT explain the sender's intention.
+    - Do NOT add interpretation.
+    - Translate the message directly.
+    - Preserve the same paragraph structure and line breaks.
 
-Do NOT return romaji.
-HIRAGANA RULES
+    Return ONLY valid JSON. No markdown.
 
-- Convert only Japanese words to hiragana.
-- Keep Katakana unchanged.
-- Keep all numbers unchanged.
-- Do NOT spell numbers into hiragana.
+    HIRAGANA RULES:
+    - Convert only Japanese words to hiragana.
+    - Keep Katakana unchanged.
+    - Keep all numbers unchanged.
+    - Do NOT spell numbers into hiragana.
+    - Preserve technical identifiers exactly as written:
+      API names, ticket IDs, Backlog numbers, screen IDs, error codes, version numbers, branch names.
+    - The hiragana output should visually match the Japanese input line-by-line.
 
-Examples:
-バックログ333 → バックログ333
-バックログ346 → バックログ346
-API1022 → API1022
-A07-API1022 → A07-API1022
-MVP10 → MVP10
+    PHRASE RULES:
+    - Extract only useful workplace Japanese expressions.
+    - Focus on phrases a foreign engineer would want to learn and reuse.
+    - Include business expressions, polite phrases, status expressions, important verbs, and keigo.
+    - Do NOT include punctuation, brackets, quotation marks, particles, filler words, numbers, ticket IDs, API names, or Katakana-only technical words.
 
-- Preserve technical identifiers exactly as written:
-  - API names
-  - Ticket IDs
-  - Backlog numbers
-  - Screen IDs
-  - Error codes
-  - Version numbers
-  - Branch names
+    Tone analysis rules:
+    - Analyze the social/workplace tone of the message.
+    - Explain whether the message sounds friendly, neutral, firm, urgent, corrective, warning-like, or casual.
+    - Do not exaggerate.
+    - Focus on what a foreign engineer needs to understand in a Japanese workplace.
 
-- Preserve the original formatting and line breaks exactly.
-- The hiragana output should visually match the Japanese output line-by-line.
+    GOOD examples:
+    ご確認お願いいたします
+    ご教示いただけますでしょうか
+    対応しています
+    確認しております
+    進め方を確認しています
 
-For phrases:
-- Include only important workplace vocabulary, key phrases, verbs, status expressions, and business terms.
-- Do NOT include punctuation, commas, brackets, quotation marks, particles, or filler words.
-- Do NOT include single-character grammar particles like を, が, に, は, と, で, の.
-- Maximum 8 phrases only.
-- Prioritize terms that help the user understand workplace meaning.
-- Do not include katakana words
+    BAD examples:
+    333
+    API1022
+    Backlog 346
+    スタブデータ
+    の
+    に
+    について
+    、
 
-Input:
-"${input}"
+    Input:
+    "${input}"
 
-JSON format:
-{
-  "english": "",
-  "hiragana": "",
-  "tone": "",
-  "phrases_english": [
+    JSON format:
     {
-      "jp": "",
+      "english": "",
       "hiragana": "",
-      "en": ""
+      "tone": {
+        "overall": "",
+        "relationship": "",
+        "intent": "",
+        "emotion": "",
+        "urgency": "",
+        "expected_action": ""
+      }
+      "phrases_english": [
+        {
+          "jp": "",
+          "hiragana": "",
+          "en": ""
+        }
+      ],
+      "patterns_english": [
+        {
+          "title": "",
+          "note": ""
+        }
+      ]
     }
-  ],
-  "patterns_english": [
-    {
-      "title": "",
-      "note": ""
-    }
-  ]
-}
-`;
+    `;
 
   async function generateWithRetry(prompt, retries = 3) {
     for (let i = 0; i < retries; i++) {
@@ -249,14 +308,22 @@ JSON format:
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({
-      error: 'AI message understanding failed. Please try again.'
-    });
+
     if (error.status === 503) {
       return res.status(503).json({
         error: 'Gemini is busy right now. Please try again in a few seconds.'
       });
     }
+
+    if (error.status === 429) {
+      return res.status(429).json({
+        error: 'Gemini quota reached. Please try again later.'
+      });
+    }
+
+    res.status(500).json({
+      error: 'AI message understanding failed. Please try again.'
+    });
   }
 });
 

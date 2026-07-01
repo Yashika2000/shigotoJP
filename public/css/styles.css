@@ -56,7 +56,8 @@ button {
     height: 92px;
     border-bottom: 1px solid var(--border);
     display: flex;
-    align-items: center;
+    align-items:flex-start;
+    padding:32px 48px;
     justify-content: space-between;
     padding: 0 36px;
     background: rgba(251, 250, 248, .82);
@@ -385,7 +386,9 @@ button {
 }
 
 .back-link {
-    font-size: 36px
+    font-size: 36px;
+    margin-top:12px;
+
 }
 
 .translate-header h1 {
@@ -398,7 +401,9 @@ button {
     flex-direction: column;
     text-align: right;
     color: var(--muted);
-    font-size: 16px
+    font-size: 16px;
+    margin-top:12px;
+
 }
 
 .counter b {
@@ -664,6 +669,117 @@ textarea:focus {
     opacity: 0;
     transform: translateY(18px);
     animation: fadeUp .55s ease forwards
+}
+.tool-title-wrap {
+    flex:1;
+  text-align: center;
+}
+
+.mode-switch {
+  display: flex;
+  width: fit-content;
+  margin: 18px auto 0;
+  padding: 6px;
+  background: #f7f1ec;
+  border: 1px solid #eadfd7;
+  border-radius: 999px;
+  gap: 6px;
+  box-shadow: 0 10px 25px rgba(0,0,0,.05);
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: #8c776d;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .25s ease, color .25s ease, transform .2s ease, box-shadow .25s ease;
+}
+
+.mode-btn:hover {
+  color: #cf714f;
+}
+
+.mode-btn:active {
+  transform: scale(.97);
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #cf714f, #df8d69);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(207,113,79,.28);
+}
+
+.mode-btn.active:hover {
+  color: #fff;
+}
+
+#jpText,
+#hiraganaText,
+#meaningText {
+  white-space: pre-wrap;
+}
+
+.tone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.tone-box {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.04);
+}
+
+.tone-box small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.tone-box strong {
+  display: block;
+  font-size: 17px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+@media (max-width: 768px) {
+  .tone-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .translate-header {
+    align-items: flex-start;
+  }
+
+  .tool-title-wrap {
+    width: 100%;
+  }
+
+  .mode-switch {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 12px;
+    font-size: 14px;
+  }
 }
 
 @keyframes fadeUp {

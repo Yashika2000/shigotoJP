@@ -1,0 +1,90 @@
+<header class="translate-header">
+  <a class="back-link" href="/" data-feedback="Going back home">←</a>
+
+  <div class="tool-title-wrap">
+    <h1 id="toolTitle">Translate Daily Report</h1>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="translate">✍️ Translate Report</button>
+      <button class="mode-btn" data-mode="understand">💬 Understand Message</button>
+    </div>
+  </div>
+
+  <div class="counter">
+    <span>Characters: <b id="charCount">0</b></span>
+    <span>Words: <b id="wordCount">0</b></span>
+  </div>
+</header>
+
+<main class="translator-shell reveal">
+  <section class="input-panel">
+    <div class="panel-title">
+      <h2 id="inputTitle">⚡ Japanese Report</h2>
+      <button id="clearBtn">♲ Clear</button>
+    </div>
+
+    <textarea
+      id="reportInput"
+      placeholder="Paste your English daily report here..."
+    ></textarea>
+
+    <div class="input-actions">
+      <button class="primary-btn wide" id="translateBtn">⚡ Translate Now</button>
+      <button class="secondary-btn square" id="sampleBtn" title="Use sample text">↻</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div id="progressBar"></div>
+    </div>
+  </section>
+
+  <section class="output-panel">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="mainOutput" id="mainTab">📝 ひらがな</button>
+      <button class="tab" data-tab="secondaryOutput" id="secondaryTab">JP 日本語</button>
+      <button class="tab" data-tab="meaningOutput">💡 Meaning</button>
+      <button class="tab" data-tab="patternsOutput">🔤 Patterns</button>
+    </div>
+
+    <div class="tab-content active" id="mainOutput">
+      <div class="result-card purple">
+        <small id="mainCardLabel">HIRAGANA / PHONETIC</small>
+        <p id="hiraganaText">Hiragana will appear here.</p>
+        <button class="copy-btn" data-copy="hiraganaText">Copy</button>
+      </div>
+
+      <h3 class="accent-heading" id="breakdownTitle">Meaning by Word</h3>
+      <div id="meaningList"></div>
+    </div>
+
+    <div class="tab-content" id="secondaryOutput">
+      <div class="result-card blue">
+        <small id="secondaryCardLabel">JAPANESE TEXT</small>
+        <p id="jpText">Japanese text will appear here.</p>
+        <button class="copy-btn" data-copy="jpText">Copy</button>
+      </div>
+
+      <h3 class="accent-heading">Reading Breakdown</h3>
+      <div class="phrase-list" id="readingList"></div>
+    </div>
+
+    <div class="tab-content" id="meaningOutput">
+      <div class="result-card green">
+        <small>ENGLISH TRANSLATION</small>
+        <p id="meaningText">English translation will appear here.</p>
+        <button class="copy-btn" data-copy="meaningText">Copy</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="patternsOutput">
+      <div class="result-card peach">
+        <small id="patternsCardLabel">TONE ANALYSIS</small>
+        <p id="toneText">Tone analysis will appear here.</p>
+      </div>
+
+      <div class="tone-grid" id="toneList"></div>
+
+      <div class="pattern-list" id="patternList"></div>
+    </div>
+  </section>
+</main>
