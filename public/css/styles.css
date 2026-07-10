@@ -66,11 +66,11 @@ button {
 }
 
 .translate-header {
-    height: 86px;
-    padding: 0 48px;
+    height: 122px;
+    padding: 16px 48px 12px;
     border-bottom: 1px solid var(--border);
     display: flex;
-    align-items:flex-start;
+    align-items: center;
     justify-content: space-between;
     background: rgba(251, 250, 248, .82);
     backdrop-filter: blur(14px);
@@ -429,7 +429,8 @@ body.dark .hero img {
 }
 
 .translate-header {
-    position: sticky
+    position: sticky;
+    
 }
 
 .back-link {
@@ -440,7 +441,8 @@ body.dark .hero img {
 
 .translate-header h1 {
     margin: 0;
-    font-size: 34px
+    font-size: 34px;
+    padding-top: 50px;
 }
 
 .counter {
@@ -461,7 +463,8 @@ body.dark .hero img {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 46px;
-    padding: 70px 36px
+    padding: 70px 36px;
+    
 }
 
 .panel-title {

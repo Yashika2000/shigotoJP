@@ -2,11 +2,11 @@
   <a class="back-link" href="/" data-feedback="Going back home">←</a>
 
   <div class="tool-title-wrap">
-    <h1 id="toolTitle">Translate Daily Report</h1>
+    <h1 id="toolTitle">Translate to Japanese</h1>
 
     <div class="mode-switch">
-      <button class="mode-btn active" data-mode="translate">✍️ Translate Report</button>
-      <button class="mode-btn" data-mode="understand">💬 Understand Message</button>
+      <button class="mode-btn active" data-mode="translate">EN ⟶ JP</button>
+      <button class="mode-btn" data-mode="understand">JP ⟶ EN</button>
     </div>
   </div>
 
@@ -19,7 +19,7 @@
 <main class="translator-shell reveal">
   <section class="input-panel">
     <div class="panel-title">
-      <h2 id="inputTitle">⚡ Japanese Report</h2>
+      <h2 id="inputTitle">⚡ Translate to Japanese</h2>
       <button id="clearBtn">♲ Clear</button>
     </div>
 
@@ -53,7 +53,7 @@
         <button class="copy-btn" data-copy="hiraganaText">Copy</button>
       </div>
 
-      <h3 class="accent-heading" id="breakdownTitle">Meaning by Word</h3>
+      <h3 class="accent-heading" id="breakdownTitle">Vocabulary Breakdown</h3>
       <div id="meaningList"></div>
     </div>
 
@@ -64,13 +64,13 @@
         <button class="copy-btn" data-copy="jpText">Copy</button>
       </div>
 
-      <h3 class="accent-heading">Reading Breakdown</h3>
+      <h3 class="accent-heading" id="readingBreakdownTitle">Reading Breakdown</h3>
       <div class="phrase-list" id="readingList"></div>
     </div>
 
     <div class="tab-content" id="meaningOutput">
       <div class="result-card green">
-        <small>ENGLISH TRANSLATION</small>
+        <small id="meaningCardLabel">ENGLISH TRANSLATION</small>
         <p id="meaningText">English translation will appear here.</p>
         <button class="copy-btn" data-copy="meaningText">Copy</button>
       </div>
@@ -78,8 +78,8 @@
 
     <div class="tab-content" id="patternsOutput">
       <div class="result-card peach">
-        <small id="patternsCardLabel">TONE ANALYSIS</small>
-        <p id="toneText">Tone analysis will appear here.</p>
+        <small id="patternsCardLabel">Patterns</small>
+        <p id="toneText">Grammar patters will appear here.</p>
       </div>
 
       <div class="tone-grid" id="toneList"></div>

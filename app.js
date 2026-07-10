@@ -20,7 +20,7 @@ app.use(express.json());
 
 app.get('/', (req, res) => res.render('landing', { title: 'Workplace Japanese' }));
 app.get('/understand', (req, res) => res.render('understand', { title: 'Understand Message' }));
-app.get('/daily_report', (req, res) => res.render('daily_report', { title: 'Translate Daily Report' }));
+app.get('/daily_report', (req, res) => res.render('daily_report', { title: 'Translate to Japanese' }));
 app.get('/tool', (req, res) => {
   res.render('tool', { title: 'ShigotoJP Tool' });
 });

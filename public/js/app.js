@@ -27,37 +27,63 @@ const wordCount = $('#wordCount');
 const translateBtn = $('#translateBtn');
 const progressBar = $('#progressBar');
 
+
 const modeConfig = {
-    translate: {
-        title: "Translate Daily Report",
-        inputTitle: "⚡ Japanese Report",
-        placeholder: "Paste your English daily report here...",
-        button: "⚡ Translate Now",
-        api: "/api/daily_report",
+  translate: {
+    title: 'Translate to Japanese',
+    inputTitle: '⚡ Translate to Japanese',
+    placeholder: 'Paste your English daily report here...',
+    button: '⚡ Translate Now',
 
-        tabs: {
-            main: "📝 ひらがな",
-            second: "JP 日本語",
-            meaning: "💡 Meaning",
-            patterns: "🔤 Patterns"
-        }
-    },
+    mainTab: '📝 ひらがな',
+    secondaryTab: 'JP 日本語',
+    meaningTab: '💡 Meaning',
+    patternsTab: '🔤 Patterns',
 
-    understand: {
-        title: "Understand Messages",
-        inputTitle: "⚡ Decode Message",
-        placeholder: "Paste your Japanese Slack message here...",
-        button: "⚡ Explain Message",
-        api: "/api/understand",
+    mainCardLabel: 'HIRAGANA / PHONETIC',
+    mainPlaceholder: 'Hiragana will appear here.',
 
-        tabs: {
-            main: "🇬🇧 English",
-            second: "JP Hiragana",
-            meaning: "📖 Vocabulary",
-            patterns: "🧠 Tone"
-        }
-    }
+    secondaryCardLabel: 'JAPANESE TEXT',
+    secondaryPlaceholder: 'Japanese text will appear here.',
+
+    meaningCardLabel: 'ENGLISH MEANING',
+    meaningPlaceholder: 'English meaning will appear here.',
+
+    patternsCardLabel: 'GRAMMAR PATTERNS',
+    patternsPlaceholder: 'Grammar patterns will appear here.',
+
+    breakdownTitle: 'Vocabulary Breakdown',
+    readingBreakdownTitle: 'Reading Breakdown'
+  },
+
+  understand: {
+    title: 'Translate to English',
+    inputTitle: '⚡ Translate to English',
+    placeholder: 'Paste your Japanese Slack message here...',
+    button: '⚡ Translate & Explain',
+
+    mainTab: 'English',
+    secondaryTab: 'JP Hiragana',
+    meaningTab: '📖 Vocabulary',
+    patternsTab: '🧠 Tone',
+
+    mainCardLabel: 'ENGLISH TRANSLATION',
+    mainPlaceholder: 'English translation will appear here.',
+
+    secondaryCardLabel: 'HIRAGANA / PHONETIC',
+    secondaryPlaceholder: 'Hiragana will appear here.',
+
+    meaningCardLabel: 'VOCABULARY BREAKDOWN',
+    meaningPlaceholder: 'Vocabulary explanation will appear here.',
+
+    patternsCardLabel: 'TONE ANALYSIS',
+    patternsPlaceholder: 'Tone analysis will appear here.',
+
+    breakdownTitle: 'Vocabulary Breakdown',
+    readingBreakdownTitle: 'Reading Breakdown'
+  }
 };
+
 
 function updateCounts() {
   if (!input) return;
@@ -271,33 +297,41 @@ let currentMode = "translate";
 const modeButtons = document.querySelectorAll(".mode-btn");
 
 modeButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.mode === currentMode) return;
 
-    btn.addEventListener("click", () => {
+    currentMode = btn.dataset.mode;
 
-        if(btn.dataset.mode === currentMode)
-            return;
+    modeButtons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
 
-        currentMode = btn.dataset.mode;
+    const config = modeConfig[currentMode];
 
-        modeButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+    document.getElementById("toolTitle").textContent = config.title;
+    document.getElementById("inputTitle").textContent = config.inputTitle;
+    document.getElementById("reportInput").placeholder = config.placeholder;
+    document.getElementById("translateBtn").textContent = config.button;
 
-        const config = modeConfig[currentMode];
+    document.getElementById("mainTab").textContent = config.tabs.main;
+    document.getElementById("secondaryTab").textContent = config.tabs.second;
+    document.querySelector('[data-tab="meaningOutput"]').textContent = config.tabs.meaning;
+    document.querySelector('[data-tab="patternsOutput"]').textContent = config.tabs.patterns;
 
-        document.getElementById("toolTitle").textContent = config.title;
-        document.getElementById("inputTitle").textContent = config.inputTitle;
-        document.getElementById("reportInput").placeholder = config.placeholder;
-        document.getElementById("translateBtn").textContent = config.button;
+    document.getElementById("mainCardLabel").textContent = config.mainCardLabel;
+    document.getElementById("secondaryCardLabel").textContent = config.secondaryCardLabel;
+    document.getElementById("meaningCardLabel").textContent = config.meaningCardLabel;
+    document.getElementById("patternsCardLabel").textContent = config.patternsCardLabel;
 
-        document.getElementById("mainTab").textContent = config.tabs.main;
-        document.getElementById("secondaryTab").textContent = config.tabs.second;
+    document.getElementById("hiraganaText").textContent = config.mainPlaceholder;
+    document.getElementById("jpText").textContent = config.secondaryPlaceholder;
+    document.getElementById("meaningText").textContent = config.meaningPlaceholder;
+    document.getElementById("toneText").textContent = config.patternsPlaceholder;
 
-        document.querySelector('[data-tab="meaningOutput"]').textContent = config.tabs.meaning;
-        document.querySelector('[data-tab="patternsOutput"]').textContent = config.tabs.patterns;
+    document.getElementById("breakdownTitle").textContent = config.breakdownTitle;
+    document.getElementById("readingBreakdownTitle").textContent = config.readingBreakdownTitle;
 
-        clearResults();
-    });
-
+    clearResults();
+  });
 });
 
 translateBtn.addEventListener("click", async () => {
@@ -323,3 +357,32 @@ translateBtn.addEventListener("click", async () => {
     }
 
 });
+
+function applyMode(mode) {
+  const config = modeConfig[mode];
+
+  $('#toolTitle').textContent = config.title;
+  $('#inputTitle').textContent = config.inputTitle;
+  $('#reportInput').placeholder = config.placeholder;
+  $('#translateBtn').textContent = config.button;
+
+  $('#mainTab').textContent = config.mainTab;
+  $('#secondaryTab').textContent = config.secondaryTab;
+  document.querySelector('[data-tab="meaningOutput"]').textContent = config.meaningTab;
+  document.querySelector('[data-tab="patternsOutput"]').textContent = config.patternsTab;
+
+  $('#mainCardLabel').textContent = config.mainCardLabel;
+  $('#hiraganaText').textContent = config.mainPlaceholder;
+
+  $('#secondaryCardLabel').textContent = config.secondaryCardLabel;
+  $('#jpText').textContent = config.secondaryPlaceholder;
+
+  $('#meaningCardLabel').textContent = config.meaningCardLabel;
+  $('#meaningText').textContent = config.meaningPlaceholder;
+
+  $('#patternsCardLabel').textContent = config.patternsCardLabel;
+  $('#toneText').textContent = config.patternsPlaceholder;
+
+  $('#breakdownTitle').textContent = config.breakdownTitle;
+  $('#readingBreakdownTitle').textContent = config.readingBreakdownTitle;
+}
