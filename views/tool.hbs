@@ -1,90 +1,31 @@
 <header class="translate-header">
-  <a class="back-link" href="/" data-feedback="Going back home">←</a>
-
-  <div class="tool-title-wrap">
-    <h1 id="toolTitle">Translate to Japanese</h1>
-
-    <div class="mode-switch">
-      <button class="mode-btn active" data-mode="translate">EN ⟶ JP</button>
-      <button class="mode-btn" data-mode="understand">JP ⟶ EN</button>
-    </div>
-  </div>
-
-  <div class="counter">
-    <span>Characters: <b id="charCount">0</b></span>
-    <span>Words: <b id="wordCount">0</b></span>
-  </div>
+  <a class="back-link" href="/" aria-label="Back home">←</a>
+  <div class="tool-title-wrap"><h1>Workplace translator</h1><p>Translate. Understand. Remember.</p></div>
+  <nav class="nav-actions"><a class="ghost-btn" href="/learning_report">Learning Report</a><button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">☾</button></nav>
 </header>
-
 <main class="translator-shell reveal">
   <section class="input-panel">
-    <div class="panel-title">
-      <h2 id="inputTitle">⚡ Translate to Japanese</h2>
-      <button id="clearBtn">♲ Clear</button>
-    </div>
-
-    <textarea
-      id="reportInput"
-      placeholder="Paste your English daily report here..."
-    ></textarea>
-
-    <div class="input-actions">
-      <button class="primary-btn wide" id="translateBtn">⚡ Translate Now</button>
-      <button class="secondary-btn square" id="sampleBtn" title="Use sample text">↻</button>
-    </div>
-
-    <div class="progress-wrap">
-      <div id="progressBar"></div>
-    </div>
+    <div class="mode-switch" aria-label="Translation direction"><button class="mode-btn active" data-mode="translate" aria-pressed="true">EN → JP</button><button class="mode-btn" data-mode="understand" aria-pressed="false">JP → EN</button></div>
+    <div class="panel-title"><h2><label id="inputTitle" for="reportInput">English message</label></h2><button id="clearBtn">Clear</button></div>
+    <textarea id="reportInput" maxlength="10000" placeholder="Paste your English report or workplace message…" aria-describedby="inputHint"></textarea>
+    <div class="input-meta" id="inputHint"><span>Up to 10,000 characters</span><span><b id="charCount">0</b> / 10,000</span></div>
+    <div class="input-actions"><button class="primary-btn wide" id="translateBtn">Translate to Japanese</button><button class="secondary-btn" id="sampleBtn">Use sample</button></div>
+    <div class="progress-wrap" aria-hidden="true"><div id="progressBar"></div></div>
+    <p id="translationStatus" role="status" aria-live="polite" class="muted">Vocabulary and grammar are saved automatically in this browser.</p>
+    <p id="cloudStatus" class="muted" role="status" aria-live="polite">Checking account storage…</p><a href="/account" class="account-link" data-account-link>Sign in to sync progress</a><button class="secondary-btn" id="retrySync" hidden>Retry sync</button>
+    <div class="error-message" id="translationError" role="alert" hidden></div><div class="error-message" id="storageWarning" role="alert" hidden></div>
   </section>
-
-  <section class="output-panel">
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="mainOutput" id="mainTab">📝 ひらがな</button>
-      <button class="tab" data-tab="secondaryOutput" id="secondaryTab">JP 日本語</button>
-      <button class="tab" data-tab="meaningOutput">💡 Meaning</button>
-      <button class="tab" data-tab="patternsOutput">🔤 Patterns</button>
+  <section class="output-panel" aria-label="Translation results" aria-busy="false">
+    <div class="reading-controls"><label for="readingMode">Reading</label><select id="readingMode"><option value="hiragana">Hiragana</option><option value="romaji">Romaji</option></select><label class="furigana-control"><input type="checkbox" id="furiganaToggle" checked><span class="furigana-switch"></span><span>Readings above kanji</span></label></div>
+    <div class="tabs" role="tablist" aria-label="Translation views">
+      <button class="tab active" id="readingTab" role="tab" data-tab="readingOutput" aria-controls="readingOutput" aria-selected="true">Hiragana</button>
+      <button class="tab" id="japaneseTab" role="tab" data-tab="japaneseOutput" aria-controls="japaneseOutput" aria-selected="false" tabindex="-1">日本語</button>
+      <button class="tab" id="meaningTab" role="tab" data-tab="meaningOutput" aria-controls="meaningOutput" aria-selected="false" tabindex="-1">Meaning</button>
+      <button class="tab" id="patternsTab" role="tab" data-tab="patternsOutput" aria-controls="patternsOutput" aria-selected="false" tabindex="-1">Patterns</button>
     </div>
-
-    <div class="tab-content active" id="mainOutput">
-      <div class="result-card purple">
-        <small id="mainCardLabel">HIRAGANA / PHONETIC</small>
-        <p id="hiraganaText">Hiragana will appear here.</p>
-        <button class="copy-btn" data-copy="hiraganaText">Copy</button>
-      </div>
-
-      <h3 class="accent-heading" id="breakdownTitle">Vocabulary Breakdown</h3>
-      <div id="meaningList"></div>
-    </div>
-
-    <div class="tab-content" id="secondaryOutput">
-      <div class="result-card blue">
-        <small id="secondaryCardLabel">JAPANESE TEXT</small>
-        <p id="jpText">Japanese text will appear here.</p>
-        <button class="copy-btn" data-copy="jpText">Copy</button>
-      </div>
-
-      <h3 class="accent-heading" id="readingBreakdownTitle">Reading Breakdown</h3>
-      <div class="phrase-list" id="readingList"></div>
-    </div>
-
-    <div class="tab-content" id="meaningOutput">
-      <div class="result-card green">
-        <small id="meaningCardLabel">ENGLISH TRANSLATION</small>
-        <p id="meaningText">English translation will appear here.</p>
-        <button class="copy-btn" data-copy="meaningText">Copy</button>
-      </div>
-    </div>
-
-    <div class="tab-content" id="patternsOutput">
-      <div class="result-card peach">
-        <small id="patternsCardLabel">Patterns</small>
-        <p id="toneText">Grammar patters will appear here.</p>
-      </div>
-
-      <div class="tone-grid" id="toneList"></div>
-
-      <div class="pattern-list" id="patternList"></div>
-    </div>
+    <div class="tab-content active" id="readingOutput" role="tabpanel" aria-labelledby="readingTab"><div class="result-card purple"><small id="readingLabel">Hiragana reading</small><p id="readingText">Your reading guide will appear here.</p><button class="copy-btn" data-copy="readingText" disabled>Copy</button></div><h3 class="accent-heading">Vocabulary breakdown</h3><div id="vocabularyList"><p class="muted">Useful words from your translation, with readings and meanings.</p></div></div>
+    <div class="tab-content" id="japaneseOutput" role="tabpanel" aria-labelledby="japaneseTab"><div class="result-card blue"><small id="japaneseLabel">Japanese text</small><div id="japaneseText" class="japanese-ruby-text">Your Japanese translation will appear here.</div><button class="copy-btn" data-copy="japaneseText" disabled>Copy</button></div><div id="japaneseVocabulary"></div></div>
+    <div class="tab-content" id="meaningOutput" role="tabpanel" aria-labelledby="meaningTab"><div class="result-card green"><small>English meaning</small><p id="meaningText">The English meaning will appear here.</p><button class="copy-btn" data-copy="meaningText" disabled>Copy</button></div></div>
+    <div class="tab-content" id="patternsOutput" role="tabpanel" aria-labelledby="patternsTab"><div class="result-card peach"><small id="patternsLabel">Grammar patterns</small><p id="patternsIntro">Learn how the expressions in your message work.</p></div><div id="toneList" class="tone-grid"></div><div id="patternList" class="pattern-list"></div></div>
   </section>
 </main>

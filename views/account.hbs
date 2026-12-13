@@ -1,0 +1,18 @@
+<header class="translate-header"><a class="back-link" href="/" aria-label="Back home">←</a><div class="tool-title-wrap"><h1>Your account</h1><p>Keep learning, wherever you sign in.</p></div><nav class="nav-actions"><a class="ghost-btn" href="/learning_report">Learning Report</a><button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">☾</button></nav></header>
+<main class="account-shell" id="accountPage">
+  <p id="cloudStatus" class="muted" role="status">Checking account storage…</p>
+  <div id="accountError" class="error-message" role="alert" hidden></div>
+  <section id="signedOut" hidden>
+    <h2>Save progress to your account</h2><p class="muted">Sign in on another device to continue with the same vocabulary, translations, and recall progress.</p>
+    <form id="accountForm">
+      <label for="authAction">I'd like to</label><select id="authAction"><option value="login">Sign in</option><option value="register">Create an account</option><option value="recover">Recover my account</option></select>
+      <label for="username">Username</label><input id="username" name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,32}" minlength="3" maxlength="32" required aria-describedby="usernameHint"><small id="usernameHint" class="muted">3–32 letters, numbers, or underscores. Usernames are not case-sensitive.</small>
+      <label for="password" id="passwordLabel">Password</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <div id="recoveryField" hidden><label for="recoveryCode">Recovery code</label><input id="recoveryCode" name="recoveryCode" autocomplete="off" spellcheck="false"></div>
+      <button class="primary-btn" id="accountSubmit" type="submit">Sign in</button>
+    </form>
+  </section>
+  <section id="signedIn" hidden><h2 id="accountHeading"></h2><p class="muted">Your account history is private to this account. New learning progress syncs automatically while you are signed in.</p><p id="migrationHint" class="muted"></p><div class="account-actions"><button class="secondary-btn" id="migrateProgress">Upload this browser's guest history</button><button class="secondary-btn" id="syncProgress">Sync now</button><button class="ghost-btn" id="signOut">Sign out</button></div><a class="primary-btn" href="/learning_report">Open Learning Report →</a></section>
+  <section id="recoveryNotice" class="recovery-notice" hidden><h2>Save your recovery code</h2><p>Keep this code somewhere private. It lets you reset your password. It is shown only now; using it creates a new code.</p><code id="newRecoveryCode"></code><button class="secondary-btn" id="downloadRecovery">Download recovery code</button></section>
+  <section class="learning-section"><h2>Bring your existing progress</h2><p class="muted">On your original localhost site, open Learning Report and export a backup. On the deployed site, sign in and import that file. Existing history is kept and duplicate translations are skipped.</p></section>
+</main>

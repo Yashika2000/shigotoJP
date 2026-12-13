@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{title}}</title>
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem('shigotojp.theme'); } catch {}
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -12,6 +19,8 @@
 <body>
   {{{body}}}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/js/learning-data.js"></script>
+  <script src="/js/learning-store.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>
