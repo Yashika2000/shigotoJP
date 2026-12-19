@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 
 // Small DOM harness for the client state transitions; no network or browser dependencies.
-function client({ report = false, storage, failStorage = false } = {}) {
+function client({ report = false, account = false, learning, storage, failStorage = false } = {}) {
   const elements = new Map();
   class Element {
     constructor(id) { this.id = id; this.textContent = ''; this.innerHTML = ''; this.value = ''; this.dataset = {}; this.listeners = {}; this.hidden = false; this.style = {}; this.checked = true; this.attrs = {}; this.classes = new Set(); this.classList = { toggle: (c, v) => { if (v ?? !this.classes.has(c)) this.classes.add(c); else this.classes.delete(c); }, add: c => this.classes.add(c), remove: c => this.classes.delete(c) }; }
@@ -14,7 +14,7 @@ function client({ report = false, storage, failStorage = false } = {}) {
     prepend() {}
     click() { return this.listeners.click?.({ target: this }); }
   }
-  const markup = fs.readFileSync(`views/${report ? 'learning_report' : 'tool'}.hbs`, 'utf8');
+  const markup = fs.readFileSync(`views/${account ? 'account' : report ? 'learning_report' : 'tool'}.hbs`, 'utf8');
   for (const [, id] of markup.matchAll(/id="([^"]+)"/g)) elements.set('#' + id, new Element(id));
   for (const cls of ['tabs', 'output-panel']) elements.set('.' + cls, new Element(cls));
   elements.set('#toast', new Element('toast'));
@@ -30,11 +30,12 @@ function client({ report = false, storage, failStorage = false } = {}) {
     querySelector: s => elements.get(s) || null,
     querySelectorAll: s => ({ '[data-theme-toggle]': [theme], '[data-feedback]': [], '.tab': tabs, '.tab-content': panels, '.mode-btn': modes, '[data-copy]': [], '.mode-btn, #translateBtn, #clearBtn, #sampleBtn': [...modes, ...['translateBtn', 'clearBtn', 'sampleBtn'].map(id => elements.get('#' + id))].filter(Boolean) }[s] || [])
   };
-  if (!report) elements.get('#readingMode').value = 'hiragana';
+  if (!report && !account) elements.get('#readingMode').value = 'hiragana';
   const sandbox = { document, console, URLSearchParams, AbortController, location: { search: '' }, history: { replaceState() {} }, navigator: { onLine: true }, localStorage: { getItem: k => values.get(k) || null, setItem: (k, v) => { if (failStorage) throw Error('quota'); values.set(k, v); } }, setTimeout: () => 1, clearTimeout() {}, fetch: async (...args) => { requests.push(args); return sandbox.response; }, addEventListener() {} };
   sandbox.window = sandbox;
-  vm.runInNewContext(fs.readFileSync('public/js/app.js', 'utf8'), sandbox);
-  return { elements, modes, theme, values, requests, sandbox, get: id => elements.get('#' + id) };
+  if (learning) sandbox.ShigotoLearning = learning;
+  const ready = vm.runInNewContext(fs.readFileSync('public/js/app.js', 'utf8'), sandbox);
+  return { elements, modes, theme, values, requests, sandbox, ready, get: id => elements.get('#' + id) };
 }
 const result = { japanese: '確認します。', hiragana: 'かくにんします。', romaji: 'Kakunin shimasu.', meaning: 'I will check.', segments: [{ text: '確認', reading: 'かくにん', romaji: 'kakunin' }, { text: 'します。', reading: '', romaji: '' }], phrases: [{ jp: '確認', reading: 'かくにん', romaji: 'kakunin', en: 'check' }, { jp: 'レビュー', reading: 'レビュー', romaji: 'rebyuu', en: 'review' }], patterns: [], tone: { overall: 'Polite', relationship: 'Colleague', urgency: 'Low', expected_action: 'Check' } };
 test('one click makes one request, renders ruby and persists the full result', async () => {
@@ -74,4 +75,30 @@ test('report counts words across translations, omits katakana-only entries and e
 test('theme toggles and persists across page navigation', () => {
   const c = client(); c.theme.click(); assert.equal(c.sandbox.document.documentElement.dataset.theme, 'dark');
   assert.equal(c.values.get('shigotojp.theme'), 'dark'); c.theme.click(); assert.equal(c.values.get('shigotojp.theme'), 'light');
+});
+test('account setup failure is explicit and retry restores the sign-in form', async () => {
+  let listener;
+  const learning = { ready: Promise.resolve(), user: null, available: false, verified: true, connectionState: 'unconfigured', subscribe(fn) { listener = fn; }, async refreshSession() { this.available = true; this.connectionState = 'ready'; listener(); } };
+  const c = client({ account: true, learning }); await c.ready;
+  assert.equal(c.get('accountSubmit').disabled, true);
+  assert.equal(c.get('accountForm').hidden, true);
+  assert.equal(c.get('accountUnavailable').hidden, false);
+  assert.match(c.get('accountUnavailableTitle').textContent, /enabled yet/);
+  await c.get('checkAccountConnection').click();
+  assert.equal(c.get('accountSubmit').disabled, false);
+  assert.equal(c.get('accountForm').hidden, false);
+  assert.equal(c.get('accountUnavailable').hidden, true);
+});
+test('sign-in stays disabled while submitting even when sync status changes', async () => {
+  let listener, finish, calls = 0;
+  const learning = { ready: Promise.resolve(), user: null, available: true, verified: true, subscribe(fn) { listener = fn; }, guestCount: () => 0,
+    authenticate() { calls++; listener(); return new Promise(resolve => { finish = () => { this.user = { id: 'test', username: 'alice' }; resolve({ user: this.user }); }; }); } };
+  const c = client({ account: true, learning }); await c.ready;
+  const event = { preventDefault() {} };
+  const request = c.get('accountForm').listeners.submit(event);
+  assert.equal(c.get('accountSubmit').disabled, true);
+  await c.get('accountForm').listeners.submit(event);
+  assert.equal(calls, 1);
+  finish(); await request;
+  assert.equal(c.get('signedIn').hidden, false);
 });

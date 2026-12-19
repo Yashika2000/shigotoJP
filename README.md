@@ -9,7 +9,7 @@ Use Node.js 24. Install packages with `npm install`, then add the following to `
 ```text
 GEMINI_API_KEY=your_api_key
 PORT=3000
-# Optional for local testing; required for deployed accounts and cloud progress:
+# Required on Render; optional locally (development has an on-disk database):
 # DATABASE_URL=postgresql://user:password@host:5432/shigotojp
 ```
 
@@ -26,7 +26,9 @@ Guest learning history uses localStorage (`shigotojp.learning.v1`). Signed-in hi
 
 `/account` provides registration, sign-in, sign-out, password recovery, explicit upload of existing guest history, and manual syncing. Passwords use salted scrypt hashes. Sessions use HTTP-only, same-site cookies and database-stored token hashes, with a 30-day expiry. Production cookies require HTTPS. A recovery code is shown once at signup; save it privately. Resetting a password requires that code, replaces it with a new code, and invalidates existing sessions. There is no email-based recovery. If both the password and recovery code are lost, the account cannot be recovered through this app.
 
-Accounts are enabled when `DATABASE_URL` is configured. Without it, browser saving and export/import remain available. Tables are created idempotently during server startup. Database startup failure stops the app rather than claiming cloud storage is available.
+Accounts are enabled when `DATABASE_URL` is configured. In local development, if it is absent, the app uses an embedded PostgreSQL database saved in `.data/shigotojp`. Install development dependencies with `npm install` to use it. Local accounts and progress survive server restarts; `.data/` is ignored by Git. `LOCAL_DATABASE_PATH` can change that directory. Keep the database directory when moving your local app, or export a learning backup.
+
+The local database fallback is disabled in production and on Render because the service filesystem is temporary. Render requires `DATABASE_URL` for sign-in, registration, and durable account history. Without it, the account page explains that account storage is not enabled; browser saving and export/import remain available. After configuring the database and restarting/redeploying, use **Check connection again** to enable the form without clearing browser data. Tables are created idempotently during server startup. Database startup failure stops the app rather than claiming account storage is available.
 
 Learning Report includes **Export backup** and **Import backup**. Backups include full translations, vocabulary, grammar, and timestamped recall states. Imports merge with existing history and skip duplicate translations. Recall changes use their latest timestamp; on an exact timestamp tie, “Learning” wins. Guest and signed-in account histories remain separate until explicitly merged. A backup contains the workplace text you translated, so store it where you normally keep those documents.
 

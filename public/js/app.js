@@ -254,11 +254,19 @@
   }
   if ($('#accountPage') && learning) {
     let recovery = null;
+    let submitting = false;
     function accountState() {
       const signedIn = Boolean(learning.user && learning.verified);
       $('#signedOut').hidden = signedIn;
       $('#signedIn').hidden = !signedIn;
-      $('#accountSubmit').disabled = !learning.available;
+      $('#accountSubmit').disabled = !learning.available || submitting;
+      $('#accountForm').hidden = !learning.available;
+      $('#accountUnavailable').hidden = learning.available;
+      const unconfigured = learning.connectionState === 'unconfigured';
+      $('#accountUnavailableTitle').textContent = unconfigured ? 'Accounts haven’t been enabled yet' : 'Cannot connect to account storage';
+      $('#accountUnavailableMessage').textContent = unconfigured
+        ? 'This site is currently saving learning progress in your browser. The site owner needs to connect account storage before sign-in and registration are available. You can still open your report and export a backup.'
+        : 'We could not check account availability. Check your connection and try again. Your saved browser history is kept.';
       if (signedIn) {
         $('#accountHeading').textContent = `Signed in as ${learning.user.username}`;
         const count = learning.guestCount();
@@ -267,6 +275,11 @@
       }
     }
     learning.subscribe(accountState); accountState();
+    $('#checkAccountConnection').addEventListener('click', async () => {
+      $('#checkAccountConnection').disabled = true;
+      try { await learning.refreshSession(); accountState(); }
+      finally { $('#checkAccountConnection').disabled = false; }
+    });
     $('#authAction').addEventListener('change', () => {
       const action = $('#authAction').value;
       $('#recoveryField').hidden = action !== 'recover';
@@ -278,7 +291,9 @@
     });
     function showError(message = '') { $('#accountError').textContent = message; $('#accountError').hidden = !message; }
     $('#accountForm').addEventListener('submit', async event => {
-      event.preventDefault(); showError(); $('#accountSubmit').disabled = true;
+      event.preventDefault();
+      if (submitting) return;
+      submitting = true; showError(); $('#accountSubmit').disabled = true;
       try {
         const result = await learning.authenticate($('#authAction').value, { username: $('#username').value, password: $('#password').value, recoveryCode: $('#recoveryCode').value });
         $('#password').value = ''; $('#recoveryCode').value = '';
@@ -289,7 +304,7 @@
         }
         accountState();
       } catch (error) { showError(error.message); }
-      finally { $('#accountSubmit').disabled = !learning.available; }
+      finally { submitting = false; accountState(); }
     });
     $('#signOut').addEventListener('click', async () => {
       showError(); $('#signOut').disabled = true;

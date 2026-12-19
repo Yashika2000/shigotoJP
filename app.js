@@ -157,9 +157,17 @@ function createApp({ generate, store, production, appOrigin } = {}) {
   return app;
 }
 async function start() {
-  const store = process.env.DATABASE_URL ? new PostgresStore(process.env.DATABASE_URL, process.env.DATABASE_SSL === 'true' ? { ssl: { rejectUnauthorized: true } } : {}) : undefined;
+  let store;
   try {
-    if (store) await store.initialize();
+    if (process.env.DATABASE_URL) {
+      store = new PostgresStore(process.env.DATABASE_URL, process.env.DATABASE_SSL === 'true' ? { ssl: { rejectUnauthorized: true } } : {});
+      await store.initialize();
+    } else if (require('./lib/local-store').canUseLocalStore()) {
+      store = await require('./lib/local-store').createLocalStore(process.env.LOCAL_DATABASE_PATH);
+      console.log('Local accounts enabled. Progress is stored in the local database on disk.');
+    } else {
+      console.warn('Accounts are unavailable: set DATABASE_URL to a persistent PostgreSQL database, then redeploy.');
+    }
     const server = createApp({ store }).listen(process.env.PORT || 3000, () => console.log(`ShigotoJP running on http://localhost:${process.env.PORT || 3000}`));
     for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => {
       server.close(async () => { if (store) await store.close(); process.exit(0); });

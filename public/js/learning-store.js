@@ -4,6 +4,7 @@
   const GUEST_KEY = 'shigotojp.learning.v1';
   const ACTIVE_KEY = 'shigotojp.active-account.v1';
   let user = null, verified = false, available = false, progress = D.empty(), storageKey = GUEST_KEY;
+  let connectionState = 'checking';
   let revision = 0, syncedRevision = -1, running = null, message = 'Checking account storage…', storageError = '';
   const listeners = new Set();
   try {
@@ -115,10 +116,12 @@
       if (user?.id !== session.user?.id) setUser(session.user);
       else { user = session.user; verified = true; }
       available = session.available;
+      connectionState = available ? 'ready' : 'unconfigured';
       load();
       if (user) await sync();
       else { message = available ? 'Saved in this browser. Sign in for cross-device saving.' : 'Cloud accounts are not configured. Browser saving and backups are available.'; notify(); }
     } catch (error) {
+      connectionState = 'unreachable';
       verified = false; load(); message = `${error.message} ${user ? 'Showing this account’s browser copy.' : 'Browser saving and backups are available.'}`; notify();
     }
   }
@@ -149,6 +152,7 @@
     load, save, sync, refreshSession, authenticate, logout, migrate, request, download,
     get user() { return user; }, get available() { return available; },
     get verified() { return verified; }, get message() { return message; },
+    get connectionState() { return connectionState; },
     guestCount() { try { return readKey(GUEST_KEY).translations.length; } catch { return 0; } },
     subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); }
   };

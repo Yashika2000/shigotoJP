@@ -2,6 +2,12 @@
 <main class="account-shell" id="accountPage">
   <p id="cloudStatus" class="muted" role="status">Checking account storage…</p>
   <div id="accountError" class="error-message" role="alert" hidden></div>
+  <section id="accountUnavailable" class="recovery-notice" hidden>
+    <h2 id="accountUnavailableTitle">Accounts are unavailable</h2>
+    <p id="accountUnavailableMessage"></p>
+    <button class="secondary-btn" id="checkAccountConnection" type="button">Check connection again</button>
+    <a class="account-link" href="/learning_report">Open your saved learning report</a>
+  </section>
   <section id="signedOut" hidden>
     <h2>Save progress to your account</h2><p class="muted">Sign in on another device to continue with the same vocabulary, translations, and recall progress.</p>
     <form id="accountForm">
